@@ -1,0 +1,16 @@
+version: "2.0.0"
+description: "Victron VE.Bus (MK3 protocol) library for ESP32: Multiplus/Quattro values, settings, ESS setpoint, switch and control lines over RS485"
+license: "GPL-3.0-or-later"
+url: "https://github.com/GitNik1/VEBus"
+repository: "https://github.com/GitNik1/VEBus.git"
+tags:
+  - victron
+  - vebus
+  - multiplus
+  - rs485
+dependencies:
+  idf: ">=5.0"
+files:
+  exclude:
+    - "Examples/**/*"
+    - ".github/**/*"

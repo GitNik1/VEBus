@@ -7,7 +7,7 @@
 
 #define sizeofarray(x) sizeof x / sizeof x[0]
 
-VEBus _vEBus(Serial1, RS485_RX_PIN, RS485_TX_PIN, RS485_EN_PIN);
+VEBus _vEBus(1, RS485_RX_PIN, RS485_TX_PIN, RS485_EN_PIN);
 
 unsigned long lastSendTime = 0;
 

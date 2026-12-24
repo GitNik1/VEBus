@@ -7,7 +7,7 @@
 
 #define sizeofarray(x) sizeof x / sizeof x[0]
 
-VEBus _vEBus(Serial1, RS485_RX_PIN, RS485_TX_PIN, RS485_EN_PIN);
+VEBus _vEBus(1, RS485_RX_PIN, RS485_TX_PIN, RS485_EN_PIN);
 
 unsigned long lastSendTime = 0;
 
@@ -61,8 +61,8 @@ void loop()
     {
         _vEBus.Read(Settings::Flags0);
         _vEBus.Read(Settings::IMainsLimit);
-        auto id = _vEBus.ReadSoftwareVersion();
-        Serial.printf("Fifo size: %d, id:%d\n", _vEBus.GetFifoSize(), id);
+        auto request = _vEBus.ReadSoftwareVersion();
+        Serial.printf("Fifo size: %d, id:%d\n", _vEBus.GetFifoSize(), request.id);
         lastSendTime = millis();
     }
 

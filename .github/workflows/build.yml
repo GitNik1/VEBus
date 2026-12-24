@@ -1,0 +1,52 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  arduino:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [EssSetpoint, ReadAllVariableInfos, ReadWriteSettings, RemoteSwitch, VebusSniffer]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-esp32-arduino
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Compile example
+        # pioarduino platform (Arduino-ESP32 3.x), pinned for reproducible builds
+        run: >
+          pio ci "Examples/${{ matrix.example }}" --lib "." --board esp32dev
+          --project-option "platform=https://github.com/pioarduino/platform-espressif32/releases/download/55.03.39/platform-espressif32.zip"
+
+  # Native ESP-IDF build of Examples/idf/VEBusBasic (library as IDF component)
+  idf:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        idf: [v5.1, v5.5]
+        target: [esp32, esp32c3]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: idf.py build
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: ${{ matrix.idf }}
+          target: ${{ matrix.target }}
+          path: Examples/idf/VEBusBasic

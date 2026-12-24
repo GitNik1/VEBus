@@ -6,7 +6,27 @@
 //Default for Multiplus-II 12/3000
 #define MULTIPLUS_II_12_3000
 
-#include "arduino.h"
+#include <cstdint>
+
+#define NEXT_FRAME_NR(x) (((x) + 1) & 0x7F)
+#define MK3_ID_0 0x98 //8F?
+#define MK3_ID_1 0xF7
+#define MP_ID_0 0x83
+#define MP_ID_1 0x83
+#define SYNC_BYTE 0x55
+#define SYNC_FRAME 0xFD
+#define DATA_FRAME 0xFE
+#define END_OF_FRAME 0xFF
+#define LOW_BATTERY 0x02
+
+#define VEBUS_BAUD 256000
+
+#define RESPONSE_TIMEOUT 10000
+//No new request is sent for this time while an answer is missing (answers take 20..100 ms)
+#define ANSWER_WAIT_MS 200
+//The same after the frame 0x21 ... 0E of a GX device, which has no known answer: the GX itself waits >= 110 ms
+#define SNAPSHOT_WAIT_MS 120
+#define MAX_RESEND 2
 
 namespace VEBusDefinition
 {
@@ -23,7 +43,10 @@ namespace VEBusDefinition
         GetSettingInfo = 0x35,
         GetRAMVarInfo = 0x36,
         WriteViaID = 0x37,
-        ReadSnapShot = 0x38
+        ReadSnapShot = 0x38,
+        //not in the MK2 document: answer 0x9D + serial number as ASCII
+        //(community FINDINGS.md, verified with captures of a GX device)
+        SendSerialNumber = 0x3B
     };
 
     enum CommandDeviceState
@@ -159,6 +182,14 @@ namespace VEBusDefinition
         signedInteger
     };
 
+    //Assistant IDs (ZZZ of the ID_Size word), Victron "ESS mode 2 and 3"
+    const uint16_t ASSISTANT_ID_HUB4 = 3;
+    const uint16_t ASSISTANT_ID_ESS = 5;
+
+    //ESS assistant: index of the AssistantRAM words
+    const uint8_t ESS_RAM_SETPOINT = 0;   //AC-in setpoint in watts (signed)
+    const uint8_t ESS_RAM_FLAGS = 1;      //bit0 disable charge, bit1 disable feed-in
+
     enum StorageType
     {
         Eeprom = 0x00,
@@ -206,7 +237,10 @@ namespace VEBusDefinition
         //(LEDon=1 && LEDblink=1) = blinking
         //(LEDon=0 && LEDblink=1) = blinking_inverted
         LEDData LEDblink;
-        bool LowBattery; //0=ok, 2=battery low
+        bool LowBattery; //BatteryFlags & 0x02
+        //raw status byte: 0x02 = battery low, 0x20 = only seen as 0x22, when charging was blocked
+        //because the BMS limits of a GX device were missing (until the device was restarted)
+        uint8_t    BatteryFlags;
         uint8_t    AcInputConfiguration;
         float   MinimumInputCurrentLimitA;
         float   MaximumInputCurrentLimitA;
@@ -217,9 +251,17 @@ namespace VEBusDefinition
     struct MultiPlusStatus
     {
         float   Temp;
-        float   DcCurrentA;
-        int16_t BatterieAh;
+        float   DcCurrentA;            //positive = charging, negative = discharging
         bool    DcLevelAllowsInverting;
+        //From the battery condition frame 0x70: the values a GX device sends to the
+        //Multiplus (DVCC, e.g. from a BMS), echoed by the Multiplus. 0 until received.
+        float   ChargeVoltageLimitV;   //CVL, 0.01 V
+        float   ChargeCurrentLimitA;   //CCL, 0.1 A
+        float   StateOfChargePct;      //SoC, 0.5 %
+        //false until the value was received (also after a sync loss > 1 s)
+        bool    ConditionValid;        //DcCurrentA, DcLevelAllowsInverting
+        bool    TempValid;             //Temp
+        bool    BatteryConditionValid; //the DVCC values
     };
 
     enum PhaseInfo
@@ -250,10 +292,10 @@ namespace VEBusDefinition
 
     struct DcInfo
     {
-        bool newInfo;
-        float Voltage;
-        float CurrentInverting;
-        float CurrentCharging;
+        bool newInfo = false;
+        float Voltage = 0;
+        float CurrentInverting = 0;
+        float CurrentCharging = 0;
         //float InverterFrequency;
         //uint8_t InverterPeriod;
 

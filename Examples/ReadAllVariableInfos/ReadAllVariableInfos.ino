@@ -7,7 +7,7 @@
 
 #define sizeofarray(x) sizeof x / sizeof x[0]
 
-VEBus _vEBus(Serial1, RS485_RX_PIN, RS485_TX_PIN, RS485_EN_PIN);
+VEBus _vEBus(1, RS485_RX_PIN, RS485_TX_PIN, RS485_EN_PIN);
 
 unsigned long lastSendTime = 0;
 bool FinishPrinted = false;
@@ -128,7 +128,7 @@ void setup()
     for (uint8_t i = 0; i < RamVariables::SizeOfRamVarStruct; i++)
     {
         InfoType info;
-        info.id = _vEBus.ReadInfo((RamVariables)i);
+        info.id = _vEBus.ReadInfo((RamVariables)i).id;
         if (info.id == 0)
         {
             Serial.printf("No free ID for RamVariables address %d\n", info.id);
@@ -143,7 +143,7 @@ void setup()
     for (uint8_t i = 0; i < Settings::SizeOfSettingsStruct; i++)
     {
         InfoType info;
-        info.id = _vEBus.ReadInfo((Settings)i);
+        info.id = _vEBus.ReadInfo((Settings)i).id;
         if (info.id == 0)
         {
             Serial.printf("No free ID for Settings address %d\n", info.id);

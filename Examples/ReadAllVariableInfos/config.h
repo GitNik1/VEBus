@@ -18,6 +18,6 @@
 #define SD_SCLK_PIN 14
 #define SD_CS_PIN 13
 
-#define WS2812_PIN�4
+#define WS2812_PIN 4
 
 #endif

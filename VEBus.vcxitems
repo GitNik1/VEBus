@@ -21,8 +21,10 @@
   <ItemGroup>
     <!-- <ClInclude Include="$(MSBuildThisFileDirectory)VEBus.h" /> -->
     <ClInclude Include="$(MSBuildThisFileDirectory)src\VEBusDefinition.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)src\VEBusAssistantList.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)src\VEBus.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\VEBusAssistantList.cpp" />
   </ItemGroup>
 </Project>

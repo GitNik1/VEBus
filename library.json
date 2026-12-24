@@ -1,0 +1,19 @@
+{
+  "name": "VEBus",
+  "version": "2.0.0",
+  "description": "Victron VE.Bus (MK3 protocol) library for ESP32 (Arduino-ESP32 and ESP-IDF)",
+  "keywords": "victron, vebus, ve.bus, multiplus, rs485, mk3",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GitNik1/VEBus.git"
+  },
+  "license": "GPL-3.0-or-later",
+  "frameworks": [
+    "arduino",
+    "espidf"
+  ],
+  "platforms": "espressif32",
+  "build": {
+    "srcDir": "src"
+  }
+}

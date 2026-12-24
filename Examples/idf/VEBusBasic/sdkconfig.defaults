@@ -1,0 +1,3 @@
+# The VE.Bus communication task runs on core 1 by default; keep the console
+# on UART0 (the VE.Bus uses UART1).
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
